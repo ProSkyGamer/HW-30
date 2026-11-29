@@ -12,11 +12,17 @@ namespace Timer
     {
         private readonly MonoBehaviour _coroutineRunner;
 
-        public ReactVariable<float> TimeLeft { get; } = new();
+        private readonly ReactVariable<float> _timeLeft = new();
 
-        public ReactVariable<float> TotalTime { get; } = new();
+        private readonly ReactVariable<float> _totalTime = new();
 
-        public ReactVariable<TimerState> TimerState = new ReactVariable<TimerState>(global::TimerState.Paused);
+        private readonly ReactVariable<TimerState> _state = new(TimerState.Stopped);
+
+        public IReadonlyReactVariable<float> TotalTime => _totalTime;
+
+        public IReadonlyReactVariable<float> TimeLeft => _timeLeft;
+
+        public IReadonlyReactVariable<TimerState> State => _state;
 
         private Coroutine _timerCoroutine;
 
@@ -36,26 +42,26 @@ namespace Timer
                 return;
             }
 
-            TotalTime.Value = totalTime;
-            TimeLeft.Value = TotalTime.Value;
+            _totalTime.Value = totalTime;
+            _timeLeft.Value = TotalTime.Value;
             _coroutineRunner = coroutineRunner;
         }
 
         public void Start()
         {
-            if (TimerState.Value is not global::TimerState.Stopped)
+            if (State.Value is not TimerState.Stopped)
                 return;
 
-            TimeLeft.Value = TotalTime.Value;
+            _timeLeft.Value = TotalTime.Value;
 
             _timerCoroutine = _coroutineRunner.StartCoroutine(ProcessTimer());
 
-            TimerState.Value = global::TimerState.Running;
+            _state.Value = TimerState.Running;
         }
 
         public void Pause()
         {
-            if (TimerState.Value is not global::TimerState.Running)
+            if (State.Value is not TimerState.Running)
                 return;
 
             if (_timerCoroutine != null)
@@ -63,23 +69,23 @@ namespace Timer
 
             _timerCoroutine = null;
 
-            TimerState.Value = global::TimerState.Paused;
+            _state.Value = TimerState.Paused;
         }
 
         public void Resume()
         {
-            if (TimerState.Value is not global::TimerState.Paused)
+            if (State.Value is not TimerState.Paused)
                 return;
 
             if (_timerCoroutine == null)
                 _timerCoroutine = _coroutineRunner.StartCoroutine(ProcessTimer());
 
-            TimerState.Value = global::TimerState.Running;
+            _state.Value = TimerState.Running;
         }
 
         public void Stop()
         {
-            if (TimerState.Value is not global::TimerState.Running)
+            if (State.Value is not TimerState.Running)
                 return;
 
             if (_timerCoroutine != null)
@@ -87,17 +93,17 @@ namespace Timer
 
             _timerCoroutine = null;
 
-            TimerState.Value = global::TimerState.Stopped;
+            _state.Value = TimerState.Stopped;
         }
 
         private IEnumerator ProcessTimer()
         {
             while (TimeLeft.Value > 0)
             {
-                TimeLeft.Value -= Time.deltaTime;
+                _timeLeft.Value -= Time.deltaTime;
 
                 if (TimeLeft.Value < 0f)
-                    TimeLeft.Value = 0f;
+                    _timeLeft.Value = 0f;
 
                 yield return null;
             }

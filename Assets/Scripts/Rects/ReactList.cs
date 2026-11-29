@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Rects
 {
-    public class ReactList<T> where T : IEquatable<T>
+    public class ReactList<T> : IReadonlyReactList<T> where T : IEquatable<T>
     {
         public event Action Updated;
 

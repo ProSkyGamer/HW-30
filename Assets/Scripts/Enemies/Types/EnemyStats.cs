@@ -1,5 +1,9 @@
-﻿using System;
+﻿#region
+
+using System;
 using UnityEngine;
+
+#endregion
 
 namespace DefaultNamespace.Enemies
 {
@@ -8,7 +12,9 @@ namespace DefaultNamespace.Enemies
     {
         public abstract Enemy Prefab { get; }
 
-        [field: SerializeField] public float Health;
+        [SerializeField] private float _health;
+
+        public float Health => _health;
     }
 
     [Serializable]

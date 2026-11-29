@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Rects;
+using UnityEngine;
 
 #endregion
 
@@ -16,14 +17,16 @@ namespace Bank
 
         private readonly ObservableDict<CurrencyType, int> _observableDict = new();
 
+        public IReadonlyObservableDict<CurrencyType, int> ObservableDict => _observableDict;
+
         public int this[CurrencyType key] => _observableDict[key];
 
-        public void Subscribe(CurrencyType type, Action<int> action)
+        public void Subscribe(CurrencyType type, Action<CurrencyType, int> action)
         {
             _observableDict.Subscribe(type, action);
         }
 
-        public void Unsubscribe(CurrencyType type, Action<int> action)
+        public void Unsubscribe(CurrencyType type, Action<CurrencyType, int> action)
         {
             _observableDict.Unsubscribe(type, action);
         }
@@ -46,6 +49,8 @@ namespace Bank
         public void AddCurrency(CurrencyType currencyType, int amount)
         {
             _observableDict[currencyType] += amount;
+
+            Debug.Log(_observableDict[currencyType]);
         }
 
         public List<CurrencyType> GetAllStoredCurrencyTypes()

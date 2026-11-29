@@ -19,7 +19,7 @@ public class Inventory
 
     public Inventory(List<Item> allStoredItems, int maxSize)
     {
-        _allStoredItems = new(allStoredItems);
+        _allStoredItems = new ReactList<Item>(allStoredItems);
         MaxSize = maxSize;
     }
 
@@ -37,6 +37,12 @@ public class Inventory
     {
         foundItems = new List<Item>();
         int foundCount = 0;
+
+        if (count <= 0)
+            throw new ArgumentOutOfRangeException(nameof(count));
+
+        if (string.IsNullOrEmpty(name))
+            throw new ArgumentNullException(nameof(name));
 
         for (int i = 0; i < count; i++)
         {

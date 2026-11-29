@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Rects
 {
-    public class ReactVariable<T>
+    public class ReactVariable<T> : IReadonlyReactVariable<T>
     {
         public event Action<T> Changed;
 
